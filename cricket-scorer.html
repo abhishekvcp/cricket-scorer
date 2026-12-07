@@ -12,7 +12,25 @@ button.pri,button.on{background:var(--pri);color:var(--pt);border-color:var(--pr
 .mods{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.mods button{padding:6px 10px;font-size:13px}
 .runs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.runs button{padding:12px 0;font-weight:700;font-size:18px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.hint{font-size:13px;color:var(--mut);margin-top:8px;min-height:18px}
-.big{font-size:28px;font-weight:700}.mut{color:var(--mut);font-size:12px}.hl{margin-top:4px;font-weight:600;color:var(--pri)}
+.big{font-size:28px;font-weight:700}
+.sbx{background:linear-gradient(135deg,#176b34,#2e9a55);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px #0003}.sbt{font-size:12px;letter-spacing:.05em;text-transform:uppercase;opacity:.9}
+.sbs{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.sbr{font-size:46px;font-weight:800;line-height:1.1}.sbo{font-size:18px;font-weight:600;opacity:.95}
+.sbp{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.sbp span{background:#ffffff26;border-radius:999px;padding:4px 12px;font-size:14px}.sbp small{opacity:.85}
+.sbn{margin-top:10px;background:#ffd23f;color:#1a1a1a;border-radius:10px;padding:7px 12px;font-weight:600}
+.l12t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px}
+.g12 .ch{margin:0;min-width:0;padding:8px 0;text-align:center;border-radius:9px;font-size:clamp(9px,2.8vw,13px);overflow:hidden;white-space:nowrap}
+.g12 .ch.e{opacity:.3;border-style:dashed}.g12 .ch.last{outline:2px solid var(--pri);outline-offset:1px}.g12 .ch.nv{border-left:4px solid var(--pri)}
+button.end{border-color:#c9731a;color:#c9731a;font-weight:600}
+#prt{display:none}
+@media print{
+ html,body{background:#fff!important}body>*:not(#prt){display:none!important}#prt{display:block!important}
+ :root,:root[data-theme]{--bg:#fff!important;--card:#fff!important;--tx:#111!important;--mut:#555!important;--bd:#ccc!important;--pri:#1f7a3d!important;--pt:#fff!important;--fz:#cfe8c4!important;--fz2:#b9dcab!important;--fh:#ffe08a!important;padding:0!important}
+ #prt{color:#111;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #prt .card{border:0;padding:0;box-shadow:none}#prt h2{margin:0 0 4px}#prt .sec{break-before:page}#prt .sec:first-of-type{break-before:auto}
+ #prt tr,#prt svg,#prt .pbar{break-inside:avoid}#prt h3,#prt h4{break-after:avoid}#prt button{display:none}
+ #prt .foot{margin-top:14px;color:#555;font-size:11px;border-top:1px solid #ccc;padding-top:6px}
+ @page{size:A4;margin:12mm}
+}.mut{color:var(--mut);font-size:12px}.hl{margin-top:4px;font-weight:600;color:var(--pri)}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0}th,td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--bd);vertical-align:top}th:first-child,td:first-child{text-align:left}
 .ch{display:inline-block;min-width:26px;text-align:center;padding:3px 6px;margin:2px;border-radius:14px;border:1px solid var(--bd);font-weight:600;font-size:13px}
 .ch.b{background:var(--pri);color:var(--pt)}.ch.w{background:var(--warn);color:#fff}
@@ -40,17 +58,20 @@ function pn(t,n){const p=S.pool[t],f=p.find(x=>x.toLowerCase()===n.toLowerCase()
 function form(title,F,ok,val,cancel){return new Promise(res=>{
  const b=$('#box'),d=$('#dlg');
  b.innerHTML='<h3 style="margin:0 0 8px">'+title+'</h3>'+F.map((f,i)=>'<div data-f="'+i+'">'+(()=>{
+  if(f.t==='txt')return '<label>'+f.l+'</label><input id="s'+i+'" placeholder="'+esc(f.ph||'')+'">';
   if(f.t!=='combo')return '<label>'+f.l+'</label><select id="s'+i+'">'+f.o.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('')+'</select>';
-  return '<label>'+f.l+'</label><select id="s'+i+'" data-c="'+i+'">'+(f.opt?'<option value="">None</option>':'')+f.o.map(x=>'<option>'+esc(x)+'</option>').join('')+'<option value="__n">+ Type a new name…</option></select><input id="t'+i+'" placeholder="Type name" '+(f.o.length||f.opt?'hidden':'')+'>'})()+'</div>').join('')
-  +'<div id="er" class="err"></div><div class="acts"><button class="pri" id="ok">'+(ok||'OK')+'</button>'+(cancel?'<button id="cx">Cancel</button>':'')+'</div>';
+  return '<label>'+f.l+'</label><select id="s'+i+'" data-c="'+i+'">'+(f.opt?'<option value="">None</option>':'')+f.o.map(x=>'<option>'+esc(x)+'</option>').join('')+(f.later?'<option value="__l">Name later (I will rename)</option>':'')+'<option value="__n">+ Type a new name…</option></select><input id="t'+i+'" placeholder="Type name" '+(f.o.length||f.opt?'hidden':'')+'>'})()+'</div>').join('')
+  +'<div id="er" class="err"></div><div class="acts"><button class="pri" id="ok">'+(ok||'OK')+'</button>'+(cancel?'<button id="cx">'+(typeof cancel==='string'?esc(cancel):'Cancel')+'</button>':'')+'</div>';
  d.hidden=false;
  const g=id=>{const i=F.findIndex(f=>f.id===id);return i<0?'':$('#s'+i).value},show=i=>!F[i].when||F[i].when(g);
  const refresh=()=>F.forEach((f,i)=>{const el=b.querySelector('[data-f="'+i+'"]');el.hidden=!show(i);if(f.lab&&!el.hidden){const lb=el.querySelector('label');if(lb)lb.textContent=f.lab(g)}});
  refresh();
  b.onchange=e=>{const i=e.target.dataset.c;if(i!=null){const t=$('#t'+i);t.hidden=e.target.value!=='__n';if(!t.hidden)t.focus()}refresh()};
  const fi=[...b.querySelectorAll('input:not([hidden])')].find(x=>x.offsetParent);if(fi)fi.focus();
- $('#ok').onclick=()=>{const v={};let er='';
-  F.forEach((f,i)=>{if(!show(i)){v[f.id]='';return}let x=$('#s'+i).value;if(f.t==='combo'&&x==='__n')x=$('#t'+i).value.trim().replace(/\s+/g,' ');if(f.t==='combo'&&!f.opt&&!x)er='Please pick or type a name';v[f.id]=x});
+ $('#ok').onclick=()=>{const v={},taken=[];let er='';
+  F.forEach((f,i)=>{if(!show(i)){v[f.id]='';return}let x=$('#s'+i).value;if(f.t==='combo'&&x==='__n')x=$('#t'+i).value.trim().replace(/\s+/g,' ');
+   if(f.t==='combo'&&x==='__l'){const all=[...(f.all||f.o),...taken].map(s=>s.toLowerCase());let k=(f.all||f.o).length+1;while(all.includes((f.later+' '+k).toLowerCase()))k++;x=f.later+' '+k;taken.push(x)}
+   if(f.t==='txt'){x=x.trim().replace(/\s+/g,' ');if(!x)er='Please type the new name'}if(f.t==='combo'&&!f.opt&&!x)er='Please pick or type a name';v[f.id]=x});
   if(!er&&val)er=val(v);if(er){$('#er').textContent=er;return}d.hidden=true;res(v)};
  if(cancel)$('#cx').onclick=()=>{d.hidden=true;res(null)};
 })}
@@ -58,20 +79,21 @@ function form(title,F,ok,val,cancel){return new Promise(res=>{
 async function startInnings(){
  const inn=cur(),bt=S.pool[inn.bat],bl=S.pool[inn.bowl];
  const v=await form(esc(S.teams[inn.bat])+' innings: openers',[
-  {t:'combo',id:'a',l:'Striker',o:bt},{t:'sel',id:'ah',l:'Striker bats',o:H},
-  {t:'combo',id:'b',l:'Non-striker',o:bt},{t:'sel',id:'bh',l:'Non-striker bats',o:H},
-  {t:'combo',id:'c',l:'Opening bowler ('+esc(S.teams[inn.bowl])+')',o:bl}],'Start',v=>v.a.toLowerCase()===v.b.toLowerCase()?'Batters must be different':'');
+  {t:'combo',id:'a',l:'Striker',o:bt,later:'Batter',all:bt},{t:'sel',id:'ah',l:'Striker bats',o:H},
+  {t:'combo',id:'b',l:'Non-striker',o:bt,later:'Batter',all:bt},{t:'sel',id:'bh',l:'Non-striker bats',o:H},
+  {t:'combo',id:'c',l:'Opening bowler ('+esc(S.teams[inn.bowl])+')',o:bl,later:'Bowler',all:bl}],'Start',v=>v.a.toLowerCase()===v.b.toLowerCase()?'Batters must be different':'');
  inn.batters.push(mkB(pn(inn.bat,v.a),v.ah),mkB(pn(inn.bat,v.b),v.bh));inn.st=0;inn.ns=1;
  inn.bowlers.push(mkW(pn(inn.bowl,v.c)));inn.bw=0;
 }
 async function newBatter(){
  const inn=cur(),used=inn.batters.map(x=>x.n.toLowerCase());
- const v=await form('New batter: '+esc(S.teams[inn.bat]),[{t:'combo',id:'a',l:'Batter',o:S.pool[inn.bat].filter(x=>!used.includes(x.toLowerCase()))},{t:'sel',id:'h',l:'Batting hand',o:H}],'OK',v=>used.includes(v.a.toLowerCase())?'That player has already batted':'');
+ const v=await form('New batter: '+esc(S.teams[inn.bat]),[{t:'combo',id:'a',l:'Batter',o:S.pool[inn.bat].filter(x=>!used.includes(x.toLowerCase())),later:'Batter',all:S.pool[inn.bat]},{t:'sel',id:'h',l:'Batting hand',o:H}],'OK',v=>used.includes(v.a.toLowerCase())?'That player has already batted':'','No more batters: end innings');
+ if(!v)return -1;
  inn.batters.push(mkB(pn(inn.bat,v.a),v.h));return inn.batters.length-1;
 }
 async function newBowler(){
  const inn=cur(),pb=inn.bowlers[inn.pb].n.toLowerCase();
- const v=await form('Over '+(Math.floor(inn.legal/6)+1)+': pick bowler',[{t:'combo',id:'a',l:'Bowler ('+esc(S.teams[inn.bowl])+')',o:S.pool[inn.bowl].filter(x=>x.toLowerCase()!==pb)}],'OK',v=>v.a.toLowerCase()===pb?'The same bowler can’t bowl consecutive overs':'');
+ const v=await form('Over '+(Math.floor(inn.legal/6)+1)+': pick bowler',[{t:'combo',id:'a',l:'Bowler ('+esc(S.teams[inn.bowl])+')',o:S.pool[inn.bowl].filter(x=>x.toLowerCase()!==pb),later:'Bowler',all:S.pool[inn.bowl]}],'OK',v=>v.a.toLowerCase()===pb?'The same bowler can’t bowl consecutive overs':'');
  const n=pn(inn.bowl,v.a);let i=inn.bowlers.findIndex(x=>x.n===n);if(i<0){inn.bowlers.push(mkW(n));i=inn.bowlers.length-1}inn.bw=i;
 }
 async function kick(){
@@ -79,7 +101,10 @@ async function kick(){
  if(inn.batters.length&&inn.st>=0&&inn.ns>=0&&inn.bw>=0)return;
  busy=true;
  if(!inn.batters.length)await startInnings();
- else{if(inn.st<0)inn.st=await newBatter();if(inn.ns<0)inn.ns=await newBatter();if(inn.bw<0)await newBowler()}
+ else{
+  if(inn.st<0){const i=await newBatter();if(i<0){busy=false;return stopInn()}inn.st=i}
+  if(inn.ns<0){const i=await newBatter();if(i<0){busy=false;return stopInn()}inn.ns=i}
+  if(inn.bw<0)await newBowler()}
  busy=false;save();render();
 }
 async function wicket(){
@@ -122,7 +147,7 @@ async function ball(runs,mod,zone,w){
  inn.log.push({o,bw:bw.n,bt:bt.n,ns:nsN,lab,z:zone,w:how,tot,bat,lg:leg,fc:mod!=='wd',sc:inn.runs,wn:inn.wkts,wk:!!w,dn:w?inn.batters[outIdx].n:''});inn.cur.push(lab);
  if(leg){inn.legal++;bw.balls++}
  const endOv=leg&&inn.legal%6===0;
- const over=inn.legal>=S.overs*6||inn.wkts>=S.np-1||(S.n===1&&inn.runs>=S.target);
+ const over=(S.overs&&inn.legal>=S.overs*6)||(S.np&&inn.wkts>=S.np-1)||(S.n===1&&inn.runs>=S.target);
  if(endOv){if(bw.ov===0)bw.m++;bw.ov=0}
  pend={runs:null,zone:null,mod:'n'};
  if(over){inn.done=true;finish()}
@@ -133,12 +158,42 @@ function finish(){
  const inn=cur();
  if(S.n===0){S.target=inn.runs+1;S.phase='break'}
  else{const a=S.inns[0];S.phase='end';tab='sum';
-  S.result=inn.runs>=S.target?S.teams[inn.bat]+' won by '+pl(S.np-1-inn.wkts,'wicket'):inn.runs===S.target-1?'Match tied':S.teams[a.bat]+' won by '+pl(S.target-1-inn.runs,'run')}
+  S.result=inn.runs>=S.target?S.teams[inn.bat]+' won'+(S.np?' by '+pl(S.np-1-inn.wkts,'wicket'):' (chased the target of '+S.target+' in '+ov(inn.legal)+' ov, '+pl(inn.wkts,'wicket')+' down)'):inn.runs===S.target-1?'Match tied':S.teams[a.bat]+' won by '+pl(S.target-1-inn.runs,'run')}
 }
 function nextInn(){const a=S.inns[0];S.n=1;S.inns[1]=mkInn(a.bowl,a.bat);S.phase='play';pend={runs:null,zone:null,mod:'n'};save();render()}
 function undo(){if(busy||!hist.length)return;S=JSON.parse(hist.pop());pend={runs:null,zone:null,mod:'n'};save();render()}
+async function renameP(){
+ if(busy||!S)return;busy=true;
+ const o=[];S.teams.forEach((tn,t)=>{S.pool[t].forEach(n=>o.push([t+'|'+n,n+'  ('+tn+')']))});S.teams.forEach((tn,t)=>o.push(['T|'+t,'Team name: '+tn]));
+ const v=await form('Rename a player or team',[{t:'sel',id:'p',l:'Who',o},{t:'txt',id:'n',l:'New name',ph:'Type the correct name'}],'Rename',v=>{
+  const [k,x]=[v.p.split('|')[0],v.p.slice(v.p.indexOf('|')+1)];
+  if(k==='T')return S.teams.some((t,i)=>i!=x&&t.toLowerCase()===v.n.toLowerCase())?'The two teams need different names':'';
+  return S.pool[+k].some(y=>y.toLowerCase()===v.n.toLowerCase()&&y!==x)?'That name is already used in this team':''},true);
+ busy=false;if(!v){render();return}
+ const k=v.p.split('|')[0],x=v.p.slice(v.p.indexOf('|')+1);
+ const apply=st=>renameIn(st,k,x,v.n);apply(S);hist=hist.map(s=>{const z=JSON.parse(s);apply(z);return JSON.stringify(z)});
+ save();render();
+}
+function renameIn(st,k,from,to){
+ const R=s=>String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),fix=(s,a,b)=>typeof s==='string'?s.replace(new RegExp('(?<![\\p{L}\\p{N}_])'+R(a)+'(?![\\p{L}\\p{N}_])','gu'),()=>b):s;
+ if(k==='T'){const old=st.teams[+from];st.teams[+from]=to;st.result=fix(st.result,old,to);return}
+ const t=+k,pool=st.pool[t];if(from===to)return;pool[pool.indexOf(from)]=to;
+ st.inns.forEach(inn=>{
+  if(inn.bat===t){inn.batters.forEach(b=>{if(b.n===from)b.n=to});inn.log.forEach(l=>{if(l.bt===from)l.bt=to;if(l.ns===from)l.ns=to;if(l.dn===from)l.dn=to})}
+  if(inn.bowl===t){inn.bowlers.forEach(w=>{if(w.n===from)w.n=to});inn.log.forEach(l=>{if(l.bw===from)l.bw=to;l.w=fix(l.w,from,to)});inn.batters.forEach(b=>{b.how=fix(b.how,from,to)});
+   if(inn.fp&&from in inn.fp){inn.fp[to]=(inn.fp[to]||0)+inn.fp[from];delete inn.fp[from]}}
+ });
+}
 function swap(){const i=cur();[i.st,i.ns]=[i.ns,i.st];save();render()}
-function endInn(){if(busy||!confirm('End this innings now?'))return;hist.push(JSON.stringify(S));cur().done=true;finish();save();render()}
+function endInn(){
+ if(busy)return;const inn=cur(),first=S.n===0;
+ if(!confirm(first?'End '+S.teams[inn.bat]+' innings at '+inn.runs+'/'+inn.wkts+' ('+ov(inn.legal)+' ov) and start the 2nd innings?':'End the match now, with '+S.teams[inn.bat]+' on '+inn.runs+'/'+inn.wkts+' ('+ov(inn.legal)+' ov)?'))return;
+ stopInn();
+}
+function stopInn(){
+ if(!S||S.phase!=='play')return;hist.push(JSON.stringify(S));const first=S.n===0;cur().done=true;finish();
+ if(first)nextInn();else{save();render()}
+}
 function setMod(k){pend.mod=k;pend.zone=null;render()}
 function onRun(r){pend.runs=r;tryCommit()}
 function zone(z){pend.zone=z;if(pend.runs!==null)tryCommit();else render()}
@@ -156,31 +211,40 @@ function hint(){
 }
 
 function setup(){
- $('#app').innerHTML='<div class="w"><div class="card"><h2 style="margin-top:0">🏏 New match</h2><label>Team A</label><input id="ta" value="Team A"><label>Team B</label><input id="tb" value="Team B"><label>Overs per innings</label><input id="ov" type="number" min="1" max="50" value="20"><label>Players per side</label><input id="np" type="number" min="2" max="11" value="11"><label>Batting first</label><select id="bf"><option value="0">Team A</option><option value="1">Team B</option></select><button class="pri" onclick="begin()">Start match</button></div></div>';
+ $('#app').innerHTML='<div class="w"><div class="card"><h2 style="margin-top:0">🏏 New match</h2><label>Team batting first</label><input id="ta" value="Team A"><label>Team batting second</label><input id="tb" value="Team B"><div class="mut" style="margin-top:8px">No overs or squad size to set. End either innings whenever you like.</div><button class="pri" onclick="begin()">Start match</button></div></div>';
 }
 function begin(){
- const t=[$('#ta').value.trim()||'Team A',$('#tb').value.trim()||'Team B'],f=+$('#bf').value;
- S={id:newId(t),teams:t,pool:[[],[]],overs:Math.max(1,+$('#ov').value||20),np:Math.max(2,+$('#np').value||11),n:0,phase:'play',target:0,result:'',inns:[mkInn(f,1-f)]};
+ const t=[$('#ta').value.trim()||'Team A',$('#tb').value.trim()||'Team B'];
+ back=null;S={id:newId(t),teams:t,pool:[[],[]],n:0,phase:'play',target:0,result:'',inns:[mkInn(0,1)]};
  hist=[];save();render();
 }
 
+function last12(inn){
+ const L=inn.log.slice(-12),pad=12-L.length;let c='';
+ for(let i=0;i<pad;i++)c+='<span class="ch e">·</span>';
+ L.forEach((l,i)=>{const nv=i>0&&parseInt(L[i-1].o)!==parseInt(l.o),k=/W(?!d)/.test(l.lab)?'w':(l.lab==='4'||l.lab==='6')?'b':'';
+  c+='<span class="ch '+k+(i===L.length-1?' last':'')+(nv?' nv':'')+'" title="'+esc(l.bw+' to '+l.bt)+'">'+esc(l.lab.replace('Nb+','Nb'))+'</span>'});
+ return '<div class="card l12"><div class="l12t"><b>Last 12 balls</b><span class="mut">oldest → latest</span></div><div class="g12">'+c+'</div></div>';
+}
 function scoreHdr(){
- const inn=cur(),t=S.teams,ex=inn.ex.wd+inn.ex.nb+inn.ex.b+inn.ex.lb;
- let h='<div class="card"><div class="big">'+esc(t[inn.bat])+' '+inn.runs+'/'+inn.wkts+'</div><div class="mut">'+ov(inn.legal)+' / '+S.overs+' ov · CRR '+(inn.legal?(inn.runs*6/inn.legal).toFixed(2):'0.00')+' · Extras '+ex+'</div>';
- if(S.n===1&&S.phase==='play'){const need=S.target-inn.runs,left=S.overs*6-inn.legal;h+='<div class="hl">Target '+S.target+': need '+need+' from '+left+' balls'+(left>0?' (RRR '+(need*6/left).toFixed(2)+')':'')+'</div>'}
+ const inn=cur(),t=S.teams,ex=inn.ex.wd+inn.ex.nb+inn.ex.b+inn.ex.lb,crr=inn.legal?(inn.runs*6/inn.legal).toFixed(2):'0.00';
+ const exd=[['wd',inn.ex.wd],['nb',inn.ex.nb],['b',inn.ex.b],['lb',inn.ex.lb]].filter(x=>x[1]).map(x=>x[0]+' '+x[1]).join(', ');
+ let h='<div class="sbx"><div class="sbt">'+esc(t[inn.bat])+' batting · '+(S.n?'2nd':'1st')+' innings</div><div class="sbs"><span class="sbr">'+inn.runs+'/'+inn.wkts+'</span><span class="sbo">'+ov(inn.legal)+(S.overs?' / '+S.overs:'')+' overs</span></div>'
+  +'<div class="sbp"><span>Run rate <b>'+crr+'</b></span><span>Extras <b>'+ex+'</b>'+(exd?' <small>('+exd+')</small>':'')+'</span></div>';
+ if(S.n===1&&S.phase==='play'){const need=S.target-inn.runs,left=S.overs?S.overs*6-inn.legal:0;h+='<div class="sbn">Target '+S.target+' · '+(need>0?'need <b>'+need+'</b> more':'target reached')+(S.overs&&left>0&&need>0?' from '+left+' balls (RRR '+(need*6/left).toFixed(2)+')':'')+'</div>'}
+ h+='</div>';
  if(S.phase==='play'){
   const row=(i,star)=>{const b=inn.batters[i];return b?'<tr><td>'+esc(b.n)+(star?'*':'')+(b.lh?' <span class="mut">LH</span>':'')+'</td><td>'+b.r+'</td><td>'+b.b+'</td><td>'+b.f4+'</td><td>'+b.f6+'</td><td>'+(b.b?(b.r*100/b.b).toFixed(0):'-')+'</td></tr>':''};
   const w=inn.bowlers[inn.bw];
-  h+='<div style="margin-top:6px">'+inn.cur.map(c=>'<span class="ch '+(/W/.test(c)?'w':c==='4'||c==='6'?'b':'')+'">'+c+'</span>').join('')+'</div>'
-   +'<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'+row(inn.st,1)+row(inn.ns,0)+'</table>'
-   +(w?'<table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr><tr><td>'+esc(w.n)+'</td><td>'+ov(w.balls)+'</td><td>'+w.m+'</td><td>'+w.r+'</td><td>'+w.w+'</td><td>'+(w.balls?(w.r*6/w.balls).toFixed(1):'-')+'</td></tr></table>':'');
+  h+=last12(inn)+'<div class="card"><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'+row(inn.st,1)+row(inn.ns,0)+'</table>'
+   +(w?'<table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr><tr><td>'+esc(w.n)+'</td><td>'+ov(w.balls)+'</td><td>'+w.m+'</td><td>'+w.r+'</td><td>'+w.w+'</td><td>'+(w.balls?(w.r*6/w.balls).toFixed(1):'-')+'</td></tr></table>':'')+'</div>';
  }
- return h+'</div>';
+ return h;
 }
 function controls(){
  return '<div class="card"><div class="mods">'+[['n','Normal'],['wd','Wide'],['nb','No ball'],['b','Bye'],['lb','Leg bye']].map(([k,l])=>'<button class="'+(pend.mod===k?'on':'')+'" onclick="setMod(\''+k+'\')">'+l+'</button>').join('')+'</div>'
  +'<div class="runs">'+[0,1,2,3,4,5,6].map(r=>'<button class="'+(pend.runs===r?'on':'')+'" onclick="onRun('+r+')">'+r+'</button>').join('')+'</div>'
- +'<div class="hint">'+hint()+'</div><div class="acts"><button class="wk" onclick="wicket()">Wicket</button><button onclick="swap()">⇄ Swap strike</button><button onclick="undo()">↶ Undo</button><button onclick="endInn()">End innings</button></div></div>';
+ +'<div class="hint">'+hint()+'</div><div class="acts"><button class="wk" onclick="wicket()">Wicket</button><button onclick="swap()">⇄ Swap strike</button><button onclick="undo()">↶ Undo</button><button class="end" onclick="endInn()">'+(S.n?'End match':'End innings')+'</button><button onclick="renameP()">✎ Rename</button></div></div>';
 }
 function field(){
  const inn=cur(),b=inn.batters[inn.st],sg=b&&b.lh?-1:1,cx=200,cy=212;
@@ -243,7 +307,7 @@ function wheel(shots,lh,hl){
   s+='<path d="M200 200Q'+c[0].toFixed(1)+' '+c[1].toFixed(1)+' '+e[0].toFixed(1)+' '+e[1].toFixed(1)+'" fill="none" stroke="'+RED+'" stroke-width="3.6" stroke-linecap="round"/>'});
  Object.entries(hl).forEach(([z,v])=>{const w=WZ[z];if(!w)return;const [lo,hi]=rng(w),p=XY(w[2]?145:68,(lo+hi)/2);
   s+='<text x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'" style="font-weight:700;font-size:8px;paint-order:stroke;stroke:var(--card);stroke-width:2.5px">'+z+' '+v+'</text>'});
- return s+'<text x="200" y="397" opacity=".6" style="font-size:7px">▲ bowler’s end'+(lh?' · left-hander':'')+'</text></svg>';
+ return s+'<text x="200" y="397" opacity=".6" style="font-size:7px">▼ batter’s end'+(lh?' · left-hander':'')+'</text></svg>';
 }
 function legend(){
  const I=x=>'<svg class="lgs" viewBox="0 0 30 10">'+x+'</svg>';
@@ -299,7 +363,7 @@ function wormCharts(){
  return '<h4>Worm charts</h4><div class="mut"><svg viewBox="-8 -8 16 16" style="width:15px;height:15px;max-width:15px;display:inline-block;vertical-align:-3px">'+icoBat(0,0)+'</svg> batter out (with their score) · <svg viewBox="-8 -8 16 16" style="width:15px;height:15px;max-width:15px;display:inline-block;vertical-align:-3px">'+icoBall(0,0)+'</svg> bowler who took the wicket · each ring marks a wicket</div>'+done.map(i=>worm(i,ymax,step)).join('');
 }
 function worm(inn,ymax,step){
- const OV=S.overs,W=640,L=46,R=16,PH=250,B=36,PW=W-L-R,tx=(x,y,s,a,z,c)=>'<text x="'+x+'" y="'+y+'" style="text-anchor:'+a+';font-size:'+z+'px'+(c?';fill:'+c:'')+'">'+s+'</text>';
+ const OV=S.overs||Math.max(2,Math.ceil(Math.max(...S.inns.map(i=>i.legal))/6)),W=640,L=46,R=16,PH=250,B=36,PW=W-L-R,tx=(x,y,s,a,z,c)=>'<text x="'+x+'" y="'+y+'" style="text-anchor:'+a+';font-size:'+z+'px'+(c?';fill:'+c:'')+'">'+s+'</text>';
  const col=inn.bat?'#d9822b':'#1f9d55',X=o=>L+o/OV*PW;
  let lg=0;const pts=[[0,0]],wk=[];
  inn.log.forEach(l=>{if(l.lg)lg++;pts.push([lg/6,l.sc]);if(l.wk){const b=inn.batters.find(x=>x.n===l.dn);wk.push({x:lg/6,sc:l.sc,n:l.dn,r:b?b.r:0,ro:/^run out/.test(l.w||''),bw:l.bw})}});
@@ -330,7 +394,7 @@ function turns(inn){
  W.forEach(l=>{if(g.length&&bn(l.o)-bn(g[g.length-1].o)<=6)g.push(l);else{flush();g=[l]}});flush();
  A.ovs.filter(o=>o.r>=12).sort((a,b)=>b.r-a.r).slice(0,2).forEach(o=>T.push([(o.n-1)*6+3,'Over '+o.n+': '+o.r+' runs off '+E(o.bw)+(o.w?' (plus '+pl(o.w,'wicket')+')':'')+', a big momentum swing']));
  A.ovs.filter(o=>o.lg===6&&!o.r).slice(0,2).forEach(o=>T.push([(o.n-1)*6+3,'Over '+o.n+': '+(o.w?'wicket maiden':'maiden')+' by '+E(o.bw)+', pressure on '+E(tm)]));
- const half=Math.floor(S.overs/2)*6;
+ const half=S.overs?Math.floor(S.overs/2)*6:0;
  if(half&&inn.legal>=half){const l=inn.log.filter(x=>bn(x.o)<half).pop();if(l)T.push([half-.5,'Halfway ('+half/6+' overs): '+E(tm)+' were '+l.sc+'/'+l.wn+(S.inns[1]===inn?', needing '+Math.max(0,S.target-l.sc)+' more':'')])}
  return T.sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]);
 }
@@ -436,14 +500,45 @@ function toText(html){const t=document.createElement('div');t.innerHTML=html.rep
 function exportMatch(){
  const old=tab;tab='sum';let s=S.teams[0]+' v '+S.teams[1]+'\n\n'+toText(summary());
  tab='card';s+='\n=== SCORECARD ===\n'+toText(tabs());tab=old;s+='\n=== STATISTICS ===\n'+toText(dash());
- $('#box').innerHTML='<h3 style="margin:0 0 8px">Export match</h3><textarea id="ex" readonly style="width:100%;height:46vh;font:12px monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px"></textarea><div class="acts"><button class="pri" id="dl">Download .txt</button><button id="cp">Copy</button><button id="cl">Close</button></div><div class="acts"><button id="wa">Share on WhatsApp</button>'+(navigator.share?'<button id="sh">Share…</button>':'')+'</div><div class="mut">Shares a short result line plus a link to the app, not the whole report.</div>';
+ $('#box').innerHTML='<h3 style="margin:0 0 8px">📤 Share match report</h3><textarea id="ex" readonly style="width:100%;height:46vh;font:12px monospace;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:8px"></textarea><div class="acts"><button class="pri" id="dl">Download .txt</button><button id="cp">Copy</button><button id="pd">📄 PDF</button><button id="cl">Close</button></div><div class="acts"><button id="wa">Share on WhatsApp</button>'+(navigator.share?'<button id="sh">Share…</button>':'')+'</div><div class="mut">Shares a short result line plus a link to the app, not the whole report.</div>';
  $('#ex').value=s;$('#dlg').hidden=false;
  $('#dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/plain'}));a.download='cricket-match.txt';document.body.appendChild(a);a.click();a.remove()}catch(e){$('#ex').select()}};
  $('#cp').onclick=()=>{try{navigator.clipboard.writeText(s)}catch(e){$('#ex').select()}};
- $('#cl').onclick=()=>{$('#dlg').hidden=true};
+ $('#cl').onclick=()=>{$('#dlg').hidden=true};$('#pd').onclick=pdfHelp;
  const mm=typeof momLine==='function'?momLine():'',msg='🏏 '+S.teams[0]+' v '+S.teams[1]+(S.result?': '+S.result:'')+(mm?'\n'+mm:'')+'\nScored with Cricket Scorer, free and runs in your browser: '+APP;
  $('#wa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener')};
  if($('#sh'))$('#sh').onclick=()=>{navigator.share({title:S.teams[0]+' v '+S.teams[1],text:msg}).catch(()=>{})};
+}
+function handOver(){
+ if(!S)return;
+ $('#box').innerHTML='<h3 style="margin:0 0 8px">📲 Hand over scoring to another phone</h3><div style="font-size:13px;line-height:1.5"><b>On this phone</b><ol style="padding-left:18px;margin:4px 0 8px"><li>Finish the current ball, then tap <b>Send match file</b> and pick WhatsApp, AirDrop, email or Drive. If your phone can’t share it, the file is downloaded instead; send it yourself.</li></ol><b>On the other phone</b><ol start="2" style="padding-left:18px;margin:4px 0 8px"><li>Open the app: <span style="word-break:break-all">'+esc(APP)+'</span></li><li>Save the received file to the phone (from WhatsApp tap it, then Download or Save to Files).</li><li>Tap <b>📂 My matches</b> → <b>📂 Open a match file</b> and choose that file. The match opens at the same ball, with the last few undo steps.</li></ol><b>After the hand-over</b><ul style="padding-left:18px;margin:4px 0"><li>Score on the new phone only. This phone does not update from it.</li><li>To hand back later, repeat the same steps from the new phone.</li></ul><div class="mut">The file has the match only. Nothing is uploaded anywhere. If the phone renames it to .txt, that still works.</div></div><div class="acts"><button class="pri" id="hs">Send match file</button><button id="cl">Close</button></div>';
+ $('#dlg').hidden=false;$('#cl').onclick=()=>{$('#dlg').hidden=true};
+ $('#hs').onclick=async()=>{
+  const name=FP+S.id+FX,body=matchBody();
+  try{const f=new File([body],name,{type:'application/json'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:S.teams[0]+' v '+S.teams[1]+' (match file)'});return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  saveFile();
+ };
+}
+function pdfHelp(){
+ $('#box').innerHTML='<h3 style="margin:0 0 8px">📄 Download the match as a PDF</h3><div class="mut" style="font-size:13px;line-height:1.5;color:var(--tx)">The report has every tab: summary, scorecard, ball by ball and stats with the charts. Tap <b>Open print dialog</b>, then:<ul style="padding-left:18px;margin:8px 0"><li><b>Chrome / Edge (laptop):</b> Destination → <b>Save as PDF</b> → Save</li><li><b>Android Chrome:</b> choose <b>Save as PDF</b> in the printer list → tap the PDF button</li><li><b>iPhone / iPad:</b> pinch OUT on the preview, tap the Share icon → <b>Save to Files</b></li><li><b>Safari on Mac:</b> the <b>PDF</b> menu (bottom-left) → Save as PDF</li><li>Tip: tick <b>Background graphics</b> if offered, so the colours are kept.</li></ul>Then share the PDF from your Files, WhatsApp or email.</div><div class="acts"><button class="pri" id="pp">Open print dialog</button><button id="cl">Close</button></div>';
+ $('#dlg').hidden=false;$('#cl').onclick=()=>{$('#dlg').hidden=true};
+ $('#pp').onclick=()=>{$('#dlg').hidden=true;setTimeout(printReport,150)};
+}
+function printReport(){
+ if(!S)return;const old=tab,strip=x=>x.replace(/<div class="tabs">.*?<\/div>/,''),sec=(t,x)=>'<div class="sec"><h2>'+t+'</h2>'+x+'</div>';
+ let r='<h2 style="font-size:20px">🏏 '+esc(S.teams[0])+' v '+esc(S.teams[1])+'</h2>'+(S.result?'<div style="font-size:15px;font-weight:700;margin-bottom:6px">'+esc(S.result)+'</div>':'');
+ try{
+  tab='sum';r+=strip(summary());
+  tab='card';r+=sec('Scorecard',strip(tabs()));
+  tab='log';r+=sec('Ball by ball',strip(tabs()));
+  tab='stats';r+=sec('Statistics',strip(tabs()));
+ }finally{tab=old}
+ r+='<div class="foot">Scored with Cricket Scorer · free, runs in your browser · '+esc(APP)+' · built by Abhishek VCP</div>';
+ let d=$('#prt');if(!d){d=document.createElement('div');d.id='prt';document.body.appendChild(d)}d.innerHTML=r;
+ const done=()=>{d.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+ setTimeout(()=>window.print(),100);
 }
 function momLine(){const P=pointsAll();return P.length&&P[0].tot>0?(S.phase==='end'?'Man of the Match: ':'Leading performer: ')+P[0].n+' ('+f1(P[0].tot)+' pts)':''}
 
@@ -477,26 +572,36 @@ async function get(id){
 function openDemo(){
  try{S=JSON.parse($('#demo-data').textContent);hist=[];isDemo=true;pend={runs:null,zone:null,mod:'n'};tab='sum';busy=false;try{localStorage.setItem('cricket-demo-seen','1')}catch(e){}render()}catch(e){alert('Could not open the sample match')}
 }
-async function openMatch(id){isDemo=false;
+async function openMatch(id){isDemo=false;back=null;
  try{const d=await get(id);S=d.S;hist=d.hist||[];pend={runs:null,zone:null,mod:'n'};tab='card';busy=false;render()}
  catch(e){alert('Could not open that match: '+e.message)}
 }
+let back=null;
+function cancelNew(){
+ if(back){backToMatch();return}
+ const live=LIST.find(m=>m.phase!=='end');
+ if(live){openMatch(live.id);return}
+ $('#ta').value='Team A';$('#tb').value='Team B';scrollTo(0,0);
+}
 function goHome(){if(busy)return;isDemo=false;S=null;hist=[];render()}
+function myMatches(){if(busy)return;back=S&&!isDemo?{S,hist}:null;goHome()}
+function backToMatch(){if(!back)return;S=back.S;hist=back.hist;back=null;isDemo=false;render()}
 function newMatch(){goHome()}
 async function pickDir(){
  try{const d=await showDirectoryPicker({mode:'readwrite'});DIR=d;MODE='folder';PEND=null;note='';await idb('put',d);if(S)persist();home()}
- catch(e){if(e.name!=='AbortError')alert('This browser can’t use a folder here ('+e.name+'). Use “Save file” instead.')}
+ catch(e){if(e.name!=='AbortError')alert('This browser can’t use a folder here ('+e.name+'). Use “Backup match” instead.')}
 }
 async function reconnect(){
  try{if(await PEND.requestPermission({mode:'readwrite'})==='granted'){DIR=PEND;MODE='folder';PEND=null;home()}}
  catch(e){alert('Could not reopen the folder: '+e.name)}
 }
+const matchBody=()=>JSON.stringify({m:meta(),S,hist:hist.slice(-3)});
 function saveFile(){
- const body=JSON.stringify({m:meta(),S,hist:hist.slice(-3)});
+ const body=matchBody();
  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'application/json'}));a.download=FP+S.id+FX;document.body.appendChild(a);a.click();a.remove()}catch(e){alert('Could not start the download')}
 }
 function openFile(i){
- const f=i.files[0];if(!f)return;
+ const f=i.files[0];if(!f)return;back=null;
  f.text().then(t=>{
   const d=JSON.parse(t);if(!d.S||!d.S.inns)throw 0;
   if(!d.S.id)d.S.id=newId(d.S.teams);
@@ -505,16 +610,17 @@ function openFile(i){
  }).catch(()=>alert('That file is not a Cricket Scorer match file.'));
 }
 function newForm(){
- return '<div class="card"><h2 style="margin-top:0">New match</h2><label>Team A</label><input id="ta" value="Team A"><label>Team B</label><input id="tb" value="Team B"><label>Overs per innings</label><input id="ov" type="number" min="1" max="50" value="20"><label>Players per side</label><input id="np" type="number" min="2" max="11" value="11"><label>Batting first</label><select id="bf"><option value="0">Team A</option><option value="1">Team B</option></select><button class="pri" onclick="begin()">Start match</button></div>';
+ return '<div class="card"><h2 style="margin-top:0">New match</h2><label>First batting team</label><input id="ta" value="Team A"><label>Second batting team</label><input id="tb" value="Team B"><div class="mut" style="margin-top:8px">No overs or squad size to set. End either innings whenever you like, and add players as they arrive.</div><div class="acts"><button class="pri" onclick="begin()">Start match</button><button onclick="cancelNew()">✕ Cancel</button></div></div>';
 }
 async function home(){
  let l=[];try{l=await list()}catch(e){note='could not read saved matches ('+e.message+')'}
  if(S)return;LIST=l;
- const rows=l.map(m=>'<div class="mrow"><div><b>'+esc(m.title)+'</b><div class="mut">'+esc(m.score)+' · '+(m.phase==='end'?esc(m.res||'finished'):m.phase==='break'?'innings break':'in progress')+' · '+new Date(m.u).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'</div></div><button class="pri" onclick="openMatch(\''+m.id+'\')">Open</button></div>').join('');
- $('#app').innerHTML='<div class="w"><div class="card"><h2 style="margin:0 0 4px">🏏 Matches</h2><div class="mut">'+where()+'</div>'+(MODE==='local'&&window.showDirectoryPicker?'<div class="mut">Tip: tap “Save to a folder” once and every match is also kept as its own small file there.</div>':'')+(rows||'<p class="mut">No saved matches yet.</p>')
+ l.sort((a,b)=>(a.phase==='end')-(b.phase==='end')||b.u-a.u);
+ const rows=l.map(m=>'<div class="mrow"'+(m.phase!=='end'?' style="border-left:4px solid var(--warn);padding-left:8px"':'')+'><div>'+(m.phase!=='end'?'<span style="color:var(--warn);font-weight:700;font-size:12px">● LIVE · </span>':'')+'<b>'+esc(m.title)+'</b><div class="mut">'+esc(m.score)+' · '+(m.phase==='end'?esc(m.res||'finished'):m.phase==='break'?'innings break':'in progress')+' · '+new Date(m.u).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'</div></div><button class="pri" onclick="openMatch(\''+m.id+'\')">Open</button></div>').join('');
+ $('#app').innerHTML='<div class="w">'+(back?'<div class="card" style="border:2px solid var(--pri)"><button class="pri" style="width:100%;font-size:16px;padding:12px" onclick="backToMatch()">← Back to the match you were scoring</button><div class="mut" style="margin-top:6px">'+esc(back.S.teams[0]+' v '+back.S.teams[1])+' · '+esc(back.S.teams[back.S.inns[back.S.n].bat])+' '+back.S.inns[back.S.n].runs+'/'+back.S.inns[back.S.n].wkts+' ('+ov(back.S.inns[back.S.n].legal)+' ov)</div></div>':'')+'<div class="card"><h2 style="margin:0 0 4px">🏏 My matches</h2><div class="mut">'+where()+'</div>'+(MODE==='local'&&window.showDirectoryPicker?'<div class="mut">Tip: tap “Save to a folder” once and every match is also kept as its own small file there.</div>':'')+(rows||'<p class="mut">No saved matches yet.</p>')
   +'<div class="acts">'+(PEND?'<button onclick="reconnect()">Reconnect folder “'+esc(PEND.name)+'”</button>':'')
   +(window.showDirectoryPicker?'<button onclick="pickDir()">'+(MODE==='folder'?'Change save folder':'Save to a folder')+'</button>':'')
-  +'<button onclick="openDemo()">View sample match</button>'+'<label class="fb">Open a match file<input type="file" accept=".json,application/json" hidden onchange="openFile(this)"></label></div></div>'+newForm()+foot()+'</div>';
+  +'<button onclick="openDemo()">View sample match</button>'+'<label class="fb">📂 Open a match file<input type="file" accept=".json,.txt,application/json,text/plain" hidden onchange="openFile(this)"></label></div></div>'+newForm()+foot()+'</div>';
 }
 async function init(){
  $('#app').innerHTML='<div class="w"><p class="mut">Loading…</p></div>';
@@ -530,7 +636,7 @@ function askNew(){
  if(busy||!S)return;
  if(isDemo){goHome();return}
  const b=$('#box'),d=$('#dlg'),m=meta();
- b.innerHTML='<h3 style="margin:0 0 8px">Start a new match?</h3><p>This will <b>clear</b> the current match ('+esc(m.title)+', '+esc(m.score)+') from this browser'+(MODE==='folder'?' and <b>delete its file</b> from the folder “'+esc(DIR.name)+'”':'')+'. It can’t be undone.</p><p class="mut">Want to keep it? Save a copy first.</p><div class="acts"><button id="n1">Save file</button><button id="n2">Export text</button></div><div id="sv" class="mut" style="min-height:18px;margin-top:6px"></div><div class="acts"><button class="wk" id="n3">Yes, clear this match and start new</button><button id="n4">Cancel</button></div>';
+ b.innerHTML='<h3 style="margin:0 0 8px">Start a new match?</h3><p>This will <b>clear</b> the current match ('+esc(m.title)+', '+esc(m.score)+') from this browser'+(MODE==='folder'?' and <b>delete its file</b> from the folder “'+esc(DIR.name)+'”':'')+'. It can’t be undone.</p><p class="mut">Want to keep it? Save a copy first.</p><div class="acts"><button id="n1">💾 Backup match</button><button id="n2">📤 Share report</button></div><div id="sv" class="mut" style="min-height:18px;margin-top:6px"></div><div class="acts"><button class="wk" id="n3">Yes, clear this match and start new</button><button id="n4">Cancel</button></div>';
  d.hidden=false;
  $('#n1').onclick=()=>{saveFile();$('#sv').textContent='A copy was sent to your downloads.'};
  $('#n2').onclick=()=>{d.hidden=true;exportMatch()};
@@ -555,11 +661,11 @@ function foot(){
 function render(){
  if(!S){home();return}
  const inn=cur(),t=S.teams;
- let h='<div class="w"><div class="bar"><b>🏏 '+esc(t[0])+' v '+esc(t[1])+'</b><span><button onclick="exportMatch()" title="A readable text report (summary, scorecard, stats) to read, copy or share">Export</button> <button onclick="saveFile()" title="A backup file you can open again later with Open a match file">Save file</button> <button onclick="goHome()">Matches</button> <button class="wk" onclick="askNew()">New match</button></span></div>'+(isDemo?'<div class="demo"><b>Sample match</b> · 20 overs, World-11 v Talent-11, played on this app so you can see what the Summary, Stats and Ball-by-ball tabs look like. <button class="pri" onclick="goHome()">Start my own match</button></div>':'<div class="mut" id="st" style="margin:-4px 0 8px">'+where()+'</div>')+scoreHdr();
+ let h='<div class="w"><div class="bar"><b>🏏 '+esc(t[0])+' v '+esc(t[1])+'</b><span><button onclick="exportMatch()" title="A readable text report (summary, scorecard, stats) to read, copy or send on WhatsApp">📤 Share report</button> <button onclick="pdfHelp()" title="Make a PDF of the whole match report">📄 PDF</button> <button onclick="saveFile()" title="Download a file that can be opened again in this app to carry on scoring: a safety copy, or to move to another device">💾 Backup match</button> <button onclick="handOver()" title="Continue scoring this match on another phone">📲 Hand over</button> <button onclick="myMatches()" title="All matches saved in this browser, and open a match file">📂 My matches</button> <button class="wk" onclick="askNew()">New match</button></span></div>'+(isDemo?'<div class="demo"><b>Sample match</b> · 20 overs, World-11 v Talent-11, played on this app so you can see what the Summary, Stats and Ball-by-ball tabs look like. <button class="pri" onclick="goHome()">Start my own match</button></div>':'<div class="mut" id="st" style="margin:-4px 0 8px">'+where()+'</div>')+scoreHdr();
  if(S.phase==='play')h+='<div class="cols"><div>'+controls()+'<div class="card">'+field()+'</div></div><div>'+tabs()+'</div></div>';
  else h+='<div class="card">'+(S.phase==='break'
-  ?'<h3 style="margin-top:0">Innings break</h3><p>'+esc(t[inn.bat])+' scored '+inn.runs+'/'+inn.wkts+'. Target for '+esc(t[inn.bowl])+': <b>'+S.target+'</b></p><div class="acts"><button class="pri" onclick="nextInn()">Start 2nd innings</button><button onclick="undo()">↶ Undo last ball</button></div>'
-  :'<h3 style="margin-top:0">Result</h3><p><b>'+esc(S.result)+'</b></p><div class="acts"><button class="pri" onclick="newMatch(1)">'+(isDemo?'Start my own match':'New match')+'</button>'+(isDemo?'':'<button onclick="undo()">↶ Undo last ball</button>')+'</div>')+'</div>'+tabs();
+  ?'<h3 style="margin-top:0">Innings break</h3><p>'+esc(t[inn.bat])+' scored '+inn.runs+'/'+inn.wkts+'. Target for '+esc(t[inn.bowl])+': <b>'+S.target+'</b></p><div class="acts"><button class="pri" onclick="nextInn()">Start 2nd innings</button><button onclick="undo()">↶ Undo last ball</button><button onclick="renameP()">✎ Rename</button></div>'
+  :'<h3 style="margin-top:0">Result</h3><p><b>'+esc(S.result)+'</b></p><div class="acts"><button class="pri" onclick="newMatch(1)">'+(isDemo?'Start my own match':'New match')+'</button>'+(isDemo?'':'<button onclick="undo()">↶ Undo last ball</button><button onclick="renameP()">✎ Rename</button>')+'</div>')+'</div>'+tabs();
  $('#app').innerHTML=h+foot()+'</div>';kick();
 }
 init();
