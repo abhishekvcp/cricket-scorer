@@ -61,7 +61,7 @@ function form(title,F,ok,val,cancel){return new Promise(res=>{
   if(f.t==='txt')return '<label>'+f.l+'</label><input id="s'+i+'" placeholder="'+esc(f.ph||'')+'">';
   if(f.t!=='combo')return '<label>'+f.l+'</label><select id="s'+i+'">'+f.o.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('')+'</select>';
   return '<label>'+f.l+'</label><select id="s'+i+'" data-c="'+i+'">'+(f.opt?'<option value="">None</option>':'')+f.o.map(x=>'<option>'+esc(x)+'</option>').join('')+(f.later?'<option value="__l">Name later (I will rename)</option>':'')+'<option value="__n">+ Type a new name…</option></select><input id="t'+i+'" placeholder="Type name" '+(f.o.length||f.opt?'hidden':'')+'>'})()+'</div>').join('')
-  +'<div id="er" class="err"></div><div class="acts"><button class="pri" id="ok">'+(ok||'OK')+'</button>'+(cancel?'<button id="cx">'+(typeof cancel==='string'?esc(cancel):'Cancel')+'</button>':'')+'</div>';
+  +'<div id="er" class="err"></div><div class="acts"><button class="pri" id="ok">'+(ok||'OK')+'</button>'+(cancel?(typeof cancel==='string'?'<button id="cx" class="end" style="width:100%;margin-top:18px;font-size:13px;padding:6px">'+esc(cancel)+'</button>':'<button id="cx">Cancel</button>'):'')+'</div>';
  d.hidden=false;
  const g=id=>{const i=F.findIndex(f=>f.id===id);return i<0?'':$('#s'+i).value},show=i=>!F[i].when||F[i].when(g);
  const refresh=()=>F.forEach((f,i)=>{const el=b.querySelector('[data-f="'+i+'"]');el.hidden=!show(i);if(f.lab&&!el.hidden){const lb=el.querySelector('label');if(lb)lb.textContent=f.lab(g)}});
@@ -87,8 +87,12 @@ async function startInnings(){
 }
 async function newBatter(){
  const inn=cur(),used=inn.batters.map(x=>x.n.toLowerCase());
- const v=await form('New batter: '+esc(S.teams[inn.bat]),[{t:'combo',id:'a',l:'Batter',o:S.pool[inn.bat].filter(x=>!used.includes(x.toLowerCase())),later:'Batter',all:S.pool[inn.bat]},{t:'sel',id:'h',l:'Batting hand',o:H}],'OK',v=>used.includes(v.a.toLowerCase())?'That player has already batted':'','No more batters: end innings');
- if(!v)return -1;
+ let v;
+ for(;;){
+ v=await form('New batter: '+esc(S.teams[inn.bat]),[{t:'combo',id:'a',l:'Batter',o:S.pool[inn.bat].filter(x=>!used.includes(x.toLowerCase())),later:'Batter',all:S.pool[inn.bat]},{t:'sel',id:'h',l:'Batting hand',o:H}],'OK',v=>used.includes(v.a.toLowerCase())?'That player has already batted':'','No more batters: end innings');
+ if(v)break;
+ if(confirm('End the innings of '+S.teams[inn.bat]+' at '+inn.runs+'/'+inn.wkts+' ('+ov(inn.legal)+' ov) because there are no more batters?\n\nOK = end the innings\nCancel = go back and pick a batter'))return -1;
+ }
  inn.batters.push(mkB(pn(inn.bat,v.a),v.h));return inn.batters.length-1;
 }
 async function newBowler(){
