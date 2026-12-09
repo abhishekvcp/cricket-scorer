@@ -1,38 +1,78 @@
 # 🏏 Cricket Scorer
 
-A ball-by-ball cricket scoring app in **one HTML file**. No install, no account, no server, free to use. Open it in any modern browser and start scoring.
+**Score a whole cricket match on your phone, even with no signal. Pass the scoring to a friend's phone in one WhatsApp message. Fix any name at any time. See exactly where every run was scored on a wagon wheel.**
+
+It is one HTML file. No install, no account, no sign-up, nothing uploaded. Open it and start scoring.
 
 **Try it now:** <https://abhishekvcp.github.io/cricket-scorer/cricket-scorer.html>
 
-Tap the runs, then tap **where the ball went on the field**. The app keeps the live score, batting and bowling figures, partnerships, a match summary and **wagon wheels** up to date for you.
-
 <img src="docs/screenshots/03-scoring-screen.png" alt="Scoring screen" width="820">
 
-## Built for real club and street cricket
+## Why use this instead of your old scoring app?
 
-Real matches do not follow a plan, so the app does not ask for one.
+Most scoring apps want you to sign in, enter the full squad before the first ball, and stay online. A real club or street match does not work like that: someone turns up late, your phone battery dies, the ground has no signal, and you only learn a player's name in the 4th over. This app is built for that.
 
-- **Start without knowing the teams.** Enter only the two team names. Add players as they arrive, type a name when a batter or bowler walks in, or pick **Name later** and fix it afterwards.
-- **Pick the overs at the start** (20 by default, any number such as 5, 7 or 13). It is a plan, not a limit: change it with **✎ Overs** during the first innings, or tap **End innings** whenever you decide. Each innings ends by itself when the planned overs are bowled.
-- **Par score in the second innings** (DLS style). A **Par** pill in the green score box shows the par score for this ball and wickets, and how far ahead or behind you are. If play stops early, choose **Decide by par score** to get a result.
-- **Any number of players.** Six against seven? Someone joins halfway? No problem. When no batters are left, tap **No more batters: end innings**.
-- **Live score box** with score, overs, run rate and extras, plus the **last 12 balls** at a glance. In a chase it shows the target and the runs still needed.
-- **Fix wrong names any time.** One tap on **✎ Rename** corrects a player or team everywhere: scorecard, ball by ball, wicket details and stats.
+| In a real match | Typical scoring app | Cricket Scorer |
+| --- | --- | --- |
+| Your phone is low on battery | Stuck, or you start again | **Hand the match to another phone through WhatsApp** and carry on from the same ball |
+| No signal at the ground | Cannot save or sync | **Works with no internet while you score** |
+| You got a name wrong, or learnt it later | Fix it ball by ball, or live with it | **Rename once, and it changes everywhere** |
+| You want to see where the runs came from | A scorecard of numbers | **A wagon wheel for each team and each top batter** |
+| You do not know the team list yet | Cannot start | **Start with just two team names**, add players as they arrive |
+| You want a record afterwards | Screenshots | **One-tap PDF** of the whole match |
+
+## The four things you will love
+
+### 1. Hand over the match to another phone with one text message
+
+Battery low? A friend wants to score the second innings? Tap **☰ Manage matches → 📲 Hand over scoring to another phone**, then **Share match data code via WhatsApp**. The other person opens the app, taps **📥 Take over a match**, pastes the message, and scores on from the same ball.
+
+- The whole match is packed into one short block of text, a **match code** that starts with `abhivcp1:`. A full 20-over match is about 6,000 characters, far below the WhatsApp message limit.
+- It works over any chat app, email or notes. No Google account, no cloud, no file to find.
+- A damaged or half-copied code is detected and rejected, so it can never load a wrong match.
+
+<img src="docs/screenshots/14-hand-over-mobile.png" alt="Hand over scoring to another phone" width="360">
+
+### 2. No internet needed while you score
+
+Everything runs inside your browser. There is no server to reach, no login and no loading spinner between balls. Every ball is saved on your phone as you score, so closing the page or restarting the phone loses nothing.
+
+- Open the app once, or download `cricket-scorer.html` to your phone or computer, and you can score with no signal at all.
+- Your match data stays on your device unless you choose to share it.
+
+### 3. Rename players and teams any time
+
+Start the match knowing only the two team names. Choose **Name later** for a batter you do not know yet, then tap **✎ Rename** when you find out. The new name changes everywhere: the scorecard, ball by ball, wicket details, stats and the undo history.
+
+<img src="docs/screenshots/12-rename.png" alt="Renaming a player" width="720">
+
+### 4. A wagon wheel that shows where the runs were scored
+
+Tap the runs, then tap **the area of the field** where the ball went. That is all the scoring takes, and the app builds a wagon wheel from it for each team and for each top batter: red lines for fours and sixes, thin lines for singles, twos and threes, with the strongest scoring areas marked.
+
+<img src="docs/screenshots/09-wagon-wheels.png" alt="Wagon wheels" width="820">
+
+## More reasons to switch
+
+- **Choose the overs at the start** (20 by default, any number such as 5, 7 or 13). It is a plan, not a limit: change it during the first innings, or end the innings whenever you decide. Each innings ends by itself when the planned overs are bowled.
+- **Par score in the second innings** (DLS style): a **Par** pill in the score box shows the par score for this ball and wickets, and how far ahead or behind you are. If play stops early, choose **Decide by par score** to get a result.
+- **Any number of players.** Six against seven? Someone joins halfway? No problem.
 - **Built for scoring with one hand.** On a phone the run buttons and the field sit together, so you can score a ball without scrolling.
-- **Hand the scoring to another phone** in the middle of a match, and carry on from the same ball.
-- **Wagon wheels** for each team and for the top batters, a **Man of the Match** points table, partnership bars and worm charts.
-- **Download the whole match report as a PDF** to keep or share outside the app.
-- **Works offline and stays private.** Everything runs in your browser. Nothing is uploaded.
+- **Live score box with the last 12 balls**, run rate, target and runs still needed.
+- **Match report as a PDF** with the summary, scorecard, ball by ball and charts, plus a Man of the Match points table, partnership bars and worm charts.
+- **Safe by design.** Anything that would leave the current match asks first, and you can delete old matches to free browser space.
 
 ## Quick start
 
 > **All you need is `cricket-scorer.html`.** The `docs` and `examples` folders only hold the screenshots used in this README and a demo match.
 
-1. Open the [live app](https://abhishekvcp.github.io/cricket-scorer/cricket-scorer.html), or download `cricket-scorer.html` and double-click it (Chrome, Edge, Safari and Firefox all work).
-2. Type the two team names and tap **Start match**.
+1. Open the [live app](https://abhishekvcp.github.io/cricket-scorer/cricket-scorer.html), or download `cricket-scorer.html` and open it (Chrome, Edge, Safari and Firefox all work).
+2. Type the two team names, choose the overs and tap **Start match**.
 3. Start scoring.
 
 On first visit the app opens a **sample match** (a 20-over game with a full summary) so you can see what the finished reports look like. Tap **Start my own match** when you are ready. You can reopen the sample any time from **☰ Manage matches → Saved matches → View sample match**.
+
+Want a friend to try it? Tap **🔗 Copy URL** at the top of the app and send them the link.
 
 ---
 
@@ -133,17 +173,15 @@ Four tabs sit beside the live score: **Scorecard**, **Ball by ball**, **Stats** 
 
 <img src="docs/screenshots/09b-worm-charts.png" alt="Worm charts" width="820">
 
-### 9. Share the report and download a PDF
+### 9. Download the match report as a PDF
 
 All the match actions are in one place: tap **☰ Manage matches** at the top. The menu has a **✕ Close** button and a **← Back to scoring** button, so nothing changes by accident.
 
 <img src="docs/screenshots/18b-manage-menu-mobile.png" alt="Manage matches menu" width="360">
 
-**📤 Share report** gives a short text report you can copy, download as text or send on WhatsApp.
+**📤 Share report** has one job: **📄 Download PDF**. The PDF has every tab: summary, scorecard, ball by ball for both innings, and stats with the charts. The app shows the steps for your device (Chrome and Edge, Android, iPhone and iPad, Mac Safari). In short, tap **Open print dialog**, then choose **Save as PDF**.
 
 <img src="docs/screenshots/15-share-report.png" alt="Share report" width="720">
-
-Inside it, **📄 Download PDF** makes a report with every tab: summary, scorecard, ball by ball for both innings, and stats with the charts. The app shows the steps for your device (Chrome and Edge, Android, iPhone and iPad, Mac Safari). In short, tap **Open print dialog**, then choose **Save as PDF**.
 
 <img src="docs/screenshots/16-pdf-help.png" alt="PDF instructions" width="720">
 
@@ -151,13 +189,16 @@ Inside it, **📄 Download PDF** makes a report with every tab: summary, scoreca
 
 ### 10. Hand over scoring to another phone
 
-Need someone else to take over, or your battery is low? Tap **☰ Manage matches → 📲 Hand over scoring to another phone** and follow the steps.
+Need someone else to take over, or your battery is low? Tap **☰ Manage matches → 📲 Hand over scoring to another phone**.
 
-1. On the first phone, finish the current ball and tap **Send match file**. Choose WhatsApp, AirDrop, email or Drive (if the phone cannot share it, the file is downloaded instead).
-2. On the second phone, open the app, then tap **☰ Manage matches → 📂 Load match from file** (on the home page: **📂 Load match from file**) and choose the file you received.
-3. Carry on scoring from the same ball. Score on the new phone only; the first phone does not update from it.
+1. On the first phone, finish the current ball and tap **Share match data code via WhatsApp** (or **Copy match data code to clipboard** and paste it into any chat, email or note). **Download .txt** saves the code as a file.
+2. On the second phone, open the app (**🔗 Copy app URL to clipboard** on the hand-over screen copies the link to send), then tap **☰ Manage matches → 📥 Take over a match**. On the home page the same button is there.
+3. Paste the message or the code and tap **Load match**. You can also choose a downloaded `.txt` or `.json` file instead.
+4. Carry on scoring from the same ball. Score on the new phone only; the first phone does not update from it.
 
-<img src="docs/screenshots/14-hand-over-mobile.png" alt="Hand over scoring to another phone" width="360">
+<img src="docs/screenshots/21-take-over.png" alt="Take over a match" width="360">
+
+The **Take over a match** box accepts a match code (the whole WhatsApp message is fine), pasted match JSON, or a file. If the text is damaged, cut off or from a newer version of the app, you get a clear message and nothing changes. SMS can split or drop long messages, so use a chat app.
 
 ### 11. Save, resume and keep your matches
 
@@ -167,15 +208,19 @@ Every ball is saved automatically in your browser. Close the page or restart the
 
 | Menu item | What it does |
 | --- | --- |
-| **📤 Share report** | A readable text report to copy, download or send on WhatsApp, with **Download PDF** inside |
-| **💾 Save this match file** | Downloads the match as a `cricket-scorer.<match>.json` file that you can open again in the app: a safety copy, or a way to move to another device |
-| **📲 Hand over scoring to another phone** | Steps and a button to continue scoring on another phone |
-| **📂 Load match from file** | Opens a saved match file. The app asks before it leaves the current match |
-| **📋 Saved matches** | All matches in this browser, with a Back button and, on Chrome or Edge on a computer, **Save to a folder** |
+| **📤 Share report** | **Download PDF** of the whole match |
+| **📲 Hand over scoring to another phone** | Share or copy the match code, copy the app link, or download the code as a `.txt` file |
+| **📥 Take over a match** | Paste a match code or match JSON, or choose a file. The app asks before it leaves the current match |
+| **💾 Save match backup file** | Downloads the match as a `.json` file for your records or a computer. Older backup files still open |
+| **📋 Saved matches** | All matches in this browser, with a Back button, delete buttons and, on Chrome or Edge on a computer, **Save to a folder** |
 
-Anything that would leave the current match asks for confirmation first: loading a file, switching to another saved match, starting a match from the list, and **New match**. If you decline, nothing changes.
+Anything that would leave the current match asks for confirmation first: taking over a match, switching to another saved match, starting a match from the list, and **New match**. If you decline, nothing changes.
 
-Browser storage can be cleared by the browser (clearing site data, private mode, or an iPhone that has not opened the site for a long time), and it does not follow you to another phone. Use **💾 Save this match file** when a match matters.
+**Delete matches you no longer need.** In **Saved matches**, tap **🗑 Delete** next to a match, or **Delete all saved matches…**. The app lists what will go, offers **Save backup first**, and only deletes after you confirm. It frees the space straight away. The match you are scoring cannot be deleted from this list.
+
+<img src="docs/screenshots/22-delete-confirm.png" alt="Delete confirmation" width="720">
+
+Browser storage can be cleared by the browser (clearing site data, private mode, or an iPhone that has not opened the site for a long time), and it does not follow you to another phone. Use the hand-over code or **💾 Save match backup file** when a match matters.
 
 ### 12. Start another match
 
@@ -189,14 +234,14 @@ Nothing is cleared until you press **Yes, clear this match and start new**.
 
 ## Demo match
 
-The sample match (**World-11 v Talent-11**, 20 overs) is built into the app, so you can explore the summary, stats, wagon wheels and worm charts without scoring anything. The optional [`examples`](examples) folder holds an older 6-over demo file you can open with **Load match from file**.
+The sample match (**World-11 v Talent-11**, 20 overs) is built into the app, so you can explore the summary, stats, wagon wheels and worm charts without scoring anything. The optional [`examples`](examples) folder holds an older 6-over demo file you can open with **Take over a match**.
 
 > The scores in the demos are **made up for illustration**. Player names are used only as labels in a fictional example.
 
 ## Notes
 
-- Everything runs in your browser. Match data stays on your device unless you back it up or share it.
-- Matches saved by earlier versions still open. If they were set up with a fixed number of overs or players, they still end automatically.
+- Everything runs in your browser. Match data stays on your device unless you back it up or share it. The app does not need the internet to score, but a browser must have the page open (or the file saved) to start it.
+- Matches saved by earlier versions still open (as JSON files, with **Take over a match**). If they were set up with a fixed number of overs or players, they still end automatically.
 - The par score is DLS style: it uses the ICC standard resource table and treats both teams as 11 players. It is a guide for friendly matches, not an official DLS result.
 - The last batter cannot bat alone, because scoring needs two batters. If a team is all out bar one, tap **End innings**.
 - Not included yet: retired batters, penalty runs, free hits and changing the bowler mid-over.
