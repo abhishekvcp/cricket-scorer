@@ -595,9 +595,9 @@ const unb64u=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='='
 const crc=t=>{let c=0x811c9dc5;for(let i=0;i<t.length;i++){c^=t.charCodeAt(i);c=Math.imul(c,16777619)>>>0}return c.toString(36)};
 const strm=async(u,K)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new K('deflate-raw'))).arrayBuffer());
 async function makeCode(){
- let raw=new TextEncoder().encode(matchBody()),f='r',b=raw;
+ const o1=JSON.parse(matchBody());o1.hist=(o1.hist||[]).slice(-1);let raw=new TextEncoder().encode(JSON.stringify(o1)),f='r',b=raw;
  if(typeof CompressionStream!=='undefined'){try{b=await strm(raw,CompressionStream);f='z'}catch(e){}}
- if(f==='r'){const o=JSON.parse(matchBody());o.hist=[];b=new TextEncoder().encode(JSON.stringify(o))}
+ if(f==='r'){o1.hist=[];b=new TextEncoder().encode(JSON.stringify(o1))}
  const body=f+b64u(b);return MP+body+'.'+crc(body);
 }
 async function decodeCode(t){
@@ -629,7 +629,7 @@ async function handOver(){
  if(!S)return;
  let code='';try{code=await makeCode()}catch(e){}
  const msg='🏏 Cricket Scorer hand-over: '+S.teams[0]+' v '+S.teams[1]+' ('+meta().score+')\nOn the new phone open '+APP+' then ☰ Manage matches → Take over a match, and paste this code:\n\n'+code;
- $('#box').onchange=null;$('#box').innerHTML='<h3 style="margin:0 0 8px">📲 Hand over scoring to another phone</h3><div style="font-size:13px;line-height:1.5"><b>On this phone</b><ol style="padding-left:18px;margin:4px 0 8px"><li>Finish the current ball, then tap <b>Share match data code via WhatsApp</b> (or <b>Copy match data code to clipboard</b> and paste it into any chat, email or note).</li></ol><b>On the other phone</b><ol start="2" style="padding-left:18px;margin:4px 0 8px"><li>Open the app: <span style="word-break:break-all">'+esc(APP)+'</span></li><li>Tap <b>☰ Manage matches</b> → <b>📥 Take over a match</b> (on the home page: <b>📥 Take over a match</b>).</li><li>Paste the message or the code and tap <b>Load match</b>. It opens at the same ball, with the last few undo steps.</li></ol><b>After the hand-over</b><ul style="padding-left:18px;margin:4px 0"><li>Score on the new phone only. This phone does not update from it.</li><li>To hand back, repeat the same steps from the new phone.</li></ul><div class="mut">Code length: '+code.length+' characters. '+(code.length>60000?'<b>This code is too long to send as one message. Use Save match backup file and send that file.</b> ':'')+'Chat apps such as WhatsApp, iMessage and Telegram carry it fine. A long SMS may be split or lost; if the new phone says the code is damaged, send it again by chat.</div></div><div class="acts"><button class="pri" id="wa">Share match data code via WhatsApp</button><button id="cp">Copy match data code to clipboard</button><button id="cu">🔗 Copy app URL to clipboard</button></div><div class="acts"><button id="dl">Download .txt</button>'+(navigator.share?'<button id="sh">Share…</button>':'')+'<button id="cl">Close</button></div>';
+ $('#box').onchange=null;$('#box').innerHTML='<h3 style="margin:0 0 8px">📲 Hand over scoring to another phone</h3><div style="font-size:13px;line-height:1.5"><b>On this phone</b><ol style="padding-left:18px;margin:4px 0 8px"><li>Finish the current ball, then tap <b>Share match data code via WhatsApp</b> (or <b>Copy match data code to clipboard</b> and paste it into any chat, email or note).</li></ol><b>On the other phone</b><ol start="2" style="padding-left:18px;margin:4px 0 8px"><li>Open the app: <span style="word-break:break-all">'+esc(APP)+'</span></li><li>Tap <b>☰ Manage matches</b> → <b>📥 Take over a match</b> (on the home page: <b>📥 Take over a match</b>).</li><li>Paste the message or the code and tap <b>Load match</b>. It opens at the same ball, and the last ball can still be undone.</li></ol><b>After the hand-over</b><ul style="padding-left:18px;margin:4px 0"><li>Score on the new phone only. This phone does not update from it.</li><li>To hand back, repeat the same steps from the new phone.</li></ul><div class="mut">Code length: '+code.length+' characters. '+(code.length>60000?'<b>This code is too long to send as one message. Use Save match backup file and send that file.</b> ':'')+'Chat apps such as WhatsApp, iMessage and Telegram carry it fine. A long SMS may be split or lost; if the new phone says the code is damaged, send it again by chat.</div></div><div class="acts"><button class="pri" id="wa">Share match data code via WhatsApp</button><button id="cp">Copy match data code to clipboard</button><button id="cu">🔗 Copy app URL to clipboard</button></div><div class="acts"><button id="dl">Download .txt</button>'+(navigator.share?'<button id="sh">Share…</button>':'')+'<button id="cl">Close</button></div>';
  $('#dlg').hidden=false;$('#cl').onclick=()=>{$('#dlg').hidden=true};
  if(!code)['wa','cp','dl','sh'].forEach(k=>{if($('#'+k))$('#'+k).disabled=true});
  $('#cu').onclick=()=>copyUrl($('#cu'));
@@ -652,7 +652,7 @@ function pdfHelp(){
 }
 function printReport(){
  if(!S)return;const old=tab,strip=x=>x.replace(/<div class="tabs">.*?<\/div>/,''),sec=(t,x)=>'<div class="sec"><h2>'+t+'</h2>'+x+'</div>';
- let r='<h2 style="font-size:20px">🏏 '+esc(S.teams[0])+' v '+esc(S.teams[1])+'</h2>'+(S.result?'<div style="font-size:15px;font-weight:700;margin-bottom:6px">'+esc(S.result)+'</div>':'');
+ let r='<h2 style="font-size:20px">🏏 '+esc(S.teams[0])+' v '+esc(S.teams[1])+'</h2>';
  try{
   tab='sum';r+=strip(summary());
   tab='card';r+=sec('Scorecard',strip(tabs()));

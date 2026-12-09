@@ -27,11 +27,11 @@ Most scoring apps want you to sign in, enter the full squad before the first bal
 
 Battery low? A friend wants to score the second innings? Tap **☰ Manage matches → 📲 Hand over scoring to another phone**, then **Share match data code via WhatsApp**. The other person opens the app, taps **📥 Take over a match**, pastes the message, and scores on from the same ball.
 
-- The whole match is packed into one short block of text, a **match code** that starts with `abhivcp1:`. A full 20-over match is about 6,000 characters, far below the WhatsApp message limit.
+- The whole match is packed into one short block of text, a **match code** that starts with `abhivcp1:`. A full 20-over match is roughly 10,000 characters, far below WhatsApp's limit of 65,536 for one message.
 - It works over any chat app, email or notes. No Google account, no cloud, no file to find.
 - A damaged or half-copied code is detected and rejected, so it can never load a wrong match.
 
-<img src="docs/screenshots/14-hand-over-mobile.png" alt="Hand over scoring to another phone" width="360">
+<img src="docs/screenshots/14-hand-over-mobile.png" alt="Hand over scoring to another phone: share or copy the match code" width="360">
 
 ### 2. No internet needed while you score
 
@@ -196,7 +196,7 @@ Need someone else to take over, or your battery is low? Tap **☰ Manage matches
 3. Paste the message or the code and tap **Load match**. You can also choose a downloaded `.txt` or `.json` file instead.
 4. Carry on scoring from the same ball. Score on the new phone only; the first phone does not update from it.
 
-<img src="docs/screenshots/21-take-over.png" alt="Take over a match" width="360">
+<img src="docs/screenshots/21-take-over.png" alt="Take over a match: the WhatsApp message pasted in the box" width="360">
 
 The **Take over a match** box accepts a match code (the whole WhatsApp message is fine), pasted match JSON, or a file. If the text is damaged, cut off or from a newer version of the app, you get a clear message and nothing changes. SMS can split or drop long messages, so use a chat app.
 
@@ -231,6 +231,10 @@ Tap the red **New match** button at the top of the main page. The app warns you 
 Nothing is cleared until you press **Yes, clear this match and start new**.
 
 ---
+
+## The match in the screenshots
+
+Every screenshot in this README comes from one made-up 20-over game, scored ball by ball in the app: **VCP Stars XI** (Abhishek VCP opening with Sachin Tendulkar, Brett Lee opening the bowling for **World Legends XI**) won by 21 runs, and Abhishek VCP was Man of the Match with 85 off 38 balls and 3 wickets. The scores are invented and the famous names are used only as labels in a fictional example.
 
 ## Demo match
 
