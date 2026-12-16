@@ -48,7 +48,7 @@ Start the match knowing only the two team names. Choose **Name later** for a bat
 
 ### 4. A wagon wheel that shows where the runs were scored
 
-Tap the runs, then tap **the area of the field** where the ball went. That is all the scoring takes, and the app builds a wagon wheel from it for each team and for each top batter: red lines for fours and sixes, thin lines for singles, twos and threes, with the strongest scoring areas marked.
+Tap the runs, then tap **the area of the field** where the ball went. That is all the scoring takes, and the app builds a wagon wheel from it for each team and for each top batter: a cyan line for every four, a dotted red arc for every six and thin black lines for singles, twos and threes, with the strongest scoring areas marked. The field is drawn the way a scorer sees it from behind the bowler: the batter at the top, the bowler at the bottom, third man at the top.
 
 <img src="docs/screenshots/09-wagon-wheels.png" alt="Wagon wheels" width="820">
 
@@ -117,7 +117,7 @@ Type the **first batting team** and the **second batting team**, choose the **ov
 | Stop the innings now | **End innings** (or **End match** in the second innings) |
 | Change the planned overs | **✎ Overs** (first innings) |
 
-**A wicket.** Tap **Wicket**, then choose how the batter was out and the fielder. For a run out, choose which batter is out and who threw and who collected the ball.
+**A wicket.** Tap **Wicket**, then choose how the batter was out and the fielder. For a run out, choose which batter is out, **how many runs were completed first** and **where the ball went**, then who threw and who collected the ball. A run out on the third run after two completed runs is scored as 2 runs plus the wicket on the same ball, and the 2 runs show on the wagon wheel.
 
 <img src="docs/screenshots/04b-wicket.png" alt="Recording a wicket" width="720">
 
@@ -163,8 +163,8 @@ Four tabs sit beside the live score: **Scorecard**, **Ball by ball**, **Stats** 
 
 **Wagon wheels:** one for each team and for the top batters.
 
-- Thick red straight line: a **four**
-- Thick red curved line: a **six**
+- Cyan straight line: a **four**
+- Dotted red curved line: a **six**
 - Thin black line ending in a dot: **1, 2 or 3 runs**
 
 <img src="docs/screenshots/09-wagon-wheels.png" alt="Wagon wheels" width="820">

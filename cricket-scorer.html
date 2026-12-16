@@ -99,7 +99,7 @@ function form(title,F,ok,val,cancel){return new Promise(res=>{
  const b=$('#box'),d=$('#dlg');
  b.innerHTML='<h3 style="margin:0 0 8px">'+title+'</h3>'+F.map((f,i)=>'<div data-f="'+i+'">'+(()=>{
   if(f.t==='txt')return '<label>'+f.l+'</label><input id="s'+i+'" value="'+esc(f.v||'')+'" placeholder="'+esc(f.ph||'')+'">';
-  if(f.t!=='combo')return '<label>'+f.l+'</label><select id="s'+i+'">'+f.o.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('')+'</select>';
+  if(f.t!=='combo')return '<label>'+f.l+'</label><select id="s'+i+'">'+f.o.map(x=>'<option value="'+esc(x[0])+'"'+(f.d!=null&&String(f.d)===String(x[0])?' selected':'')+'>'+esc(x[1])+'</option>').join('')+'</select>';
   return '<label>'+f.l+'</label><select id="s'+i+'" data-c="'+i+'">'+(f.opt?'<option value="">None</option>':'')+f.o.map(x=>'<option>'+esc(x)+'</option>').join('')+(f.later?'<option value="__l">Name later (I will rename)</option>':'')+'<option value="__n">+ Type a new name…</option></select><input id="t'+i+'" placeholder="Type name" '+(f.o.length||f.opt?'hidden':'')+'>'})()+'</div>').join('')
   +'<div id="er" class="err"></div><div class="acts"><button class="pri" id="ok">'+(ok||'OK')+'</button>'+(cancel?(typeof cancel==='string'?'<button id="cx" class="end" style="width:100%;margin-top:18px;font-size:13px;padding:6px">'+esc(cancel)+'</button>':'<button id="cx">Cancel</button>'):'')+'</div>';
  d.hidden=false;
@@ -157,13 +157,16 @@ async function wicket(){
  const v=await form('Wicket',[
   {t:'sel',id:'h',l:'How out',o:hows.map(x=>[x,x])},
   {t:'sel',id:'w',l:'Which batter is out?',o:[['st',inn.batters[inn.st].n+' (striker)'],['ns',inn.batters[inn.ns].n+' (non-striker)']],when:g=>g('h')==='Run out'},
+  {t:'sel',id:'r',l:'Runs completed before the run out',o:[0,1,2,3,4].map(x=>[x,String(x)]),d:Math.min(pend.runs||0,4),when:g=>g('h')==='Run out',lab:()=>m==='wd'?'Extra runs run before the run out (besides the wide)':m==='b'?'Byes run before the run out':m==='lb'?'Leg byes run before the run out':'Runs completed before the run out'},
+  {t:'sel',id:'z',l:'Where did the ball go?',o:[['','Don’t know']].concat([...SEC.map(s=>s[2]),...SEC.map(s=>s[3])].map(x=>[x,x])),d:pend.zone||'',when:g=>g('h')==='Run out'&&+g('r')>0},
   {t:'combo',id:'f',l:'Fielder',o:pool,opt:1,when:g=>['Caught','Stumped','Run out'].includes(g('h')),lab:g=>({'Caught':'Caught by (optional)','Stumped':'Stumped by, the wicket-keeper (optional)','Run out':'Run out: fielder who broke the wicket (optional)'})[g('h')]},
   {t:'combo',id:'t',l:'Thrower',o:pool,opt:1,when:g=>g('h')==='Run out',lab:()=>'Run out: thrower (leave empty for a direct hit)'},
   {t:'sel',id:'k',l:'Was the catcher the wicket-keeper?',o:[['No','No'],['Yes','Yes']],when:g=>g('h')==='Caught'}
  ],'Out',null,true);
  if(!v)return;if(v.h!=='Run out')v.w='st';
  ['f','t'].forEach(k=>{if(v[k])v[k]=pn(inn.bowl,v[k])});
- ball(pend.runs||0,m,pend.zone||'',{how:v.h,who:v.w,f:v.f,t:v.t,k:v.k});
+ const ro=v.h==='Run out';
+ ball(ro?+v.r||0:pend.runs||0,m,ro?v.z||'':pend.zone||'',{how:v.h,who:v.w,f:v.f,t:v.t,k:v.k});
 }
 async function ball(runs,mod,zone,w){
  if(busy)return;busy=true;
@@ -183,7 +186,7 @@ async function ball(runs,mod,zone,w){
  if(w){
   const ob=inn.batters[outIdx],bn=bw.n,f=w.f;
   const fn=w.f||'',kp=w.k==='Yes'?'†':'',ro=[...new Set([w.t,w.f].filter(Boolean))];
-  how={'Bowled':'b '+bn,'Caught':fn?(fn===bn?'c & b '+bn:'c '+kp+fn+' b '+bn):'c ? b '+bn,'LBW':'lbw b '+bn,'Stumped':'st †'+(fn||'?')+' b '+bn,'Hit wicket':'hit wkt b '+bn,'Run out':'run out'+(ro.length===1?' ('+ro[0]+', direct hit)':ro.length?' ('+(w.t&&w.f&&w.t!==w.f?w.t+' → '+w.f:ro.join(', '))+')':'')}[w.how];
+  how={'Bowled':'b '+bn,'Caught':fn?(fn===bn?'c & b '+bn:'c '+kp+fn+' b '+bn):'c ? b '+bn,'LBW':'lbw b '+bn,'Stumped':'st †'+(fn||'?')+' b '+bn,'Hit wicket':'hit wkt b '+bn,'Run out':'run out'+(ro.length===1?' ('+ro[0]+', direct hit)':ro.length?' ('+(w.t&&w.f&&w.t!==w.f?w.t+' → '+w.f:ro.join(', '))+')':'')+(runs?' · '+runs+(runs>1?' runs':' run'):'')}[w.how];
   ob.out=true;ob.how=how;inn.wkts++;if(w.how!=='Run out')bw.w++;fcredit(inn,w);
   if(inn.st===outIdx)inn.st=-1;else inn.ns=-1;
   lab=(lab==='•'?'':lab)+'W';
@@ -319,15 +322,15 @@ function controls(){
 }
 function field(){
  const inn=cur(),b=inn.batters[inn.st],sg=b&&b.lh?-1:1,cx=200,cy=212;
- const P=(r,a)=>(cx+r*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(cy-r*Math.cos(a*Math.PI/180)).toFixed(1);
- let s='<svg viewBox="0 0 400 424"><text x="200" y="11">▲ Bowler’s end</text><circle cx="200" cy="212" r="192" fill="var(--fz2)" stroke="var(--tx)" stroke-opacity=".5" stroke-width="2"/>';
+ const P=(r,a)=>(cx-r*Math.sin(a*Math.PI/180)).toFixed(1)+' '+(cy+r*Math.cos(a*Math.PI/180)).toFixed(1);
+ let s='<svg viewBox="0 0 400 424"><text x="200" y="11">▲ Batter’s end '+(sg<0?'(left-hander)':'(right-hander)')+'</text><circle cx="200" cy="212" r="192" fill="var(--fz2)" stroke="var(--tx)" stroke-opacity=".5" stroke-width="2"/>';
  [[36,100],[100,185]].forEach(([ra,rb],k)=>SEC.forEach(([a0,a1,i,o])=>{
   const nm=k?o:i,lo=sg>0?a0:-a1,hi=sg>0?a1:-a0,m=(lo+hi)/2,rm=(ra+rb)/2,rs=b&&b.z[nm]||0;
-  const x=(cx+rm*Math.sin(m*Math.PI/180)).toFixed(1),y=(cy-rm*Math.cos(m*Math.PI/180)).toFixed(1);
+  const x=(cx-rm*Math.sin(m*Math.PI/180)).toFixed(1),y=(cy+rm*Math.cos(m*Math.PI/180)).toFixed(1);
   s+='<path class="z'+(pend.zone===nm?' sel':'')+'" onclick="zone(\''+nm+'\')" d="M'+P(rb,lo)+'A'+rb+' '+rb+' 0 0 1 '+P(rb,hi)+'L'+P(ra,hi)+'A'+ra+' '+ra+' 0 0 0 '+P(ra,lo)+'Z"><title>'+nm+'</title></path>'
    +'<text class="'+(k?'':'s')+'" x="'+x+'" y="'+y+'">'+nm+'</text>'+(rs?'<text x="'+x+'" y="'+(+y+10)+'" style="font-weight:700">'+rs+'</text>':'');
  }));
- return s+'<rect x="194" y="179" width="12" height="66" fill="#d8c08a" stroke="#8a7440"/><path d="M196 181h8M196 243h8" stroke="#333" stroke-width="2"/><text x="200" y="420">▼ Striker’s end '+(sg<0?'(left-hander)':'(right-hander)')+'</text></svg><div class="mut" style="text-align:center">Numbers show the current striker’s runs in each area.</div>';
+ return s+'<rect x="194" y="179" width="12" height="66" fill="#d8c08a" stroke="#8a7440"/><path d="M196 181h8M196 243h8" stroke="#333" stroke-width="2"/><text x="200" y="420">▼ Bowler’s end</text></svg><div class="mut" style="text-align:center">Numbers show the current striker’s runs in each area.</div>';
 }
 function tabs(){
  const inn=cur();let h='<div class="card"><div class="tabs"><button class="'+(tab==='card'?'on':'')+'" onclick="tab=\'card\';render()">Scorecard</button><button class="'+(tab==='log'?'on':'')+'" onclick="tab=\'log\';render()">Ball by ball</button><button class="'+(tab==='stats'?'on':'')+'" onclick="tab=\'stats\';render()">Stats</button><button class="'+(tab==='sum'?'on':'')+'" onclick="tab=\'sum\';render()">Summary</button></div>';
@@ -359,9 +362,9 @@ function analyse(inn){
  return {parts,ovs:Object.values(ovs),bs};
 }
 const WZ={};SEC.forEach(s=>{WZ[s[2]]=[s[0],s[1],0];WZ[s[3]]=[s[0],s[1],1]});
-const RED='#e5372f';
+const RED='#e5372f',CY='#0aa5b5';
 function wheel(shots,lh,hl){
- const sg=lh?-1:1,XY=(r,a)=>[200+r*Math.sin(a*Math.PI/180),200-r*Math.cos(a*Math.PI/180)],P=(r,a)=>XY(r,a).map(v=>v.toFixed(1)).join(' ');
+ const sg=lh?-1:1,XY=(r,a)=>[200-r*Math.sin(a*Math.PI/180),200+r*Math.cos(a*Math.PI/180)],P=(r,a)=>XY(r,a).map(v=>v.toFixed(1)).join(' ');
  const rng=w=>sg>0?[w[0],w[1]]:[-w[1],-w[0]];
  let s='<svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="var(--fz2)" stroke="var(--tx)" stroke-opacity=".5" stroke-width="2"/>';
  Object.keys(hl).forEach(z=>{const w=WZ[z];if(!w)return;const [ra,rb]=w[2]?[100,190]:[36,100],[lo,hi]=rng(w);
@@ -373,16 +376,16 @@ function wheel(shots,lh,hl){
  const L=shots.map((t,i)=>{const w=WZ[t.z];if(!w)return null;const f=((i*53+17)%100)/100,[lo,hi]=rng(w),a=lo+(hi-lo)*(.15+.7*f),b=t.r>=4;
   return {r:t.r,a,R:b?188:(w[2]?125+(i*29)%40:50+(i*29)%35)}}).filter(Boolean);
  L.filter(l=>l.r<4).forEach(l=>{const e=XY(l.R,l.a);s+='<line x1="200" y1="200" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'" stroke="var(--tx)" stroke-width="1" opacity=".85"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="2.6" fill="var(--tx)"/>'});
- L.filter(l=>l.r===4).forEach(l=>{const e=XY(l.R,l.a);s+='<line x1="200" y1="200" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'" stroke="'+RED+'" stroke-width="3" stroke-linecap="round"/>'});
- L.filter(l=>l.r>4).forEach(l=>{const e=XY(l.R,l.a),m=XY(l.R*.5,l.a),o=26*(l.a<0?-1:1),c=[m[0]+o*Math.cos(l.a*Math.PI/180),m[1]+o*Math.sin(l.a*Math.PI/180)];
-  s+='<path d="M200 200Q'+c[0].toFixed(1)+' '+c[1].toFixed(1)+' '+e[0].toFixed(1)+' '+e[1].toFixed(1)+'" fill="none" stroke="'+RED+'" stroke-width="3.6" stroke-linecap="round"/>'});
+ L.filter(l=>l.r===4).forEach(l=>{const e=XY(l.R,l.a);s+='<line x1="200" y1="200" x2="'+e[0].toFixed(1)+'" y2="'+e[1].toFixed(1)+'" stroke="'+CY+'" stroke-width="1.6" stroke-linecap="round"/>'});
+ L.filter(l=>l.r>4).forEach(l=>{const e=XY(l.R,l.a),m=XY(l.R*.5,l.a),o=26*(l.a<0?-1:1),c=[m[0]-o*Math.cos(l.a*Math.PI/180),m[1]-o*Math.sin(l.a*Math.PI/180)];
+  s+='<path d="M200 200Q'+c[0].toFixed(1)+' '+c[1].toFixed(1)+' '+e[0].toFixed(1)+' '+e[1].toFixed(1)+'" fill="none" stroke="'+RED+'" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="0.1 4.4"/>'});
  Object.entries(hl).forEach(([z,v])=>{const w=WZ[z];if(!w)return;const [lo,hi]=rng(w),p=XY(w[2]?145:68,(lo+hi)/2);
   s+='<text x="'+p[0].toFixed(1)+'" y="'+p[1].toFixed(1)+'" style="font-weight:700;font-size:8px;paint-order:stroke;stroke:var(--card);stroke-width:2.5px">'+z+' '+v+'</text>'});
- return s+'<text x="200" y="397" opacity=".6" style="font-size:7px">▼ batter’s end'+(lh?' · left-hander':'')+'</text></svg>';
+ return s+'<text x="200" y="8" opacity=".6" style="font-size:7px">▲ batter’s end'+(lh?' · left-hander':'')+'</text><text x="200" y="397" opacity=".6" style="font-size:7px">▼ bowler’s end</text></svg>';
 }
 function legend(){
  const I=x=>'<svg class="lgs" viewBox="0 0 30 10">'+x+'</svg>';
- return '<div class="lgd"><span>'+I('<line x1="2" y1="5" x2="28" y2="5" stroke="'+RED+'" stroke-width="3" stroke-linecap="round"/>')+'Four</span><span>'+I('<path d="M2 9Q12 -3 28 3" fill="none" stroke="'+RED+'" stroke-width="3.4" stroke-linecap="round"/>')+'Six</span><span>'+I('<line x1="2" y1="5" x2="25" y2="5" stroke="var(--tx)" stroke-width="1"/><circle cx="26" cy="5" r="2.6" fill="var(--tx)"/>')+'1, 2 or 3 runs</span></div>';
+ return '<div class="lgd"><span>'+I('<line x1="2" y1="5" x2="28" y2="5" stroke="'+CY+'" stroke-width="1.6" stroke-linecap="round"/>')+'Four</span><span>'+I('<path d="M2 9Q12 -3 28 3" fill="none" stroke="'+RED+'" stroke-width="1.9" stroke-linecap="round" stroke-dasharray="0.1 4.4"/>')+'Six</span><span>'+I('<line x1="2" y1="5" x2="25" y2="5" stroke="var(--tx)" stroke-width="1"/><circle cx="26" cy="5" r="2.6" fill="var(--tx)"/>')+'1, 2 or 3 runs</span></div>';
 }
 function areaSections(inn){return teamWheel(inn)+areaBatters(inn)}
 function teamWheel(inn){
@@ -391,7 +394,7 @@ function teamWheel(inn){
  const top=Object.entries(Z).sort((a,b)=>b[1]-a[1]);
  let h='<h4>Where '+tm+' scored most</h4>';
  if(!top.length)h+='<div class="mut">No shots with an area recorded yet.</div>';
- else h+=legend()+'<div class="wt">'+wheel(shots,false,Object.fromEntries(top.slice(0,3)))+'</div><div class="mut" style="text-align:center">Shown from a right-hander’s view (off side on the right). Top areas: '+top.slice(0,6).map(x=>esc(x[0])+' '+x[1]).join(' · ')+'</div>';
+ else h+=legend()+'<div class="wt">'+wheel(shots,false,Object.fromEntries(top.slice(0,3)))+'</div><div class="mut" style="text-align:center">Shown from a right-hander’s view (off side on the left). Top areas: '+top.slice(0,6).map(x=>esc(x[0])+' '+x[1]).join(' · ')+'</div>';
  return h}
 function areaBatters(inn){
  const shots=inn.log.filter(l=>l.z&&l.bat>0).map(l=>({z:l.z,r:l.bat,b:l.bt}));let h='';
