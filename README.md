@@ -1,8 +1,10 @@
 # 🏏 Cricket Scorer
 
-**Score a whole cricket match on your phone, even with no signal. Pass the scoring to a friend's phone in one WhatsApp message. Fix any name at any time. See exactly where every run was scored on a wagon wheel.**
+**Want to score a cricket match without installing anything? Open a link and start scoring.** No app store, no download, no account, no sign-up.
 
-It is one HTML file. No install, no account, no sign-up, nothing uploaded. Open it and start scoring.
+Score a whole match on your phone, even with no signal. Pass the scoring to a friend's phone in one WhatsApp message. Fix any name at any time. See exactly where every run was scored on a wagon wheel.
+
+It is one HTML file, and nothing is uploaded.
 
 **Try it now:** <https://abhishekvcp.github.io/cricket-scorer/cricket-scorer.html>
 
@@ -10,12 +12,12 @@ It is one HTML file. No install, no account, no sign-up, nothing uploaded. Open 
 
 ## Why use this instead of your old scoring app?
 
-Most scoring apps want you to sign in, enter the full squad before the first ball, and stay online. A real club or street match does not work like that: someone turns up late, your phone battery dies, the ground has no signal, and you only learn a player's name in the 4th over. This app is built for that.
+Most scoring apps want you to sign in, enter the full squad before the first ball, and stay online. A real club or street match does not work like that: someone turns up late, the ground has no signal, and you only learn a player's name in the 4th over. This app is built for that.
 
 | In a real match | Typical scoring app | Cricket Scorer |
 | --- | --- | --- |
-| Your phone is low on battery | Stuck, or you start again | **Hand the match to another phone through WhatsApp** and carry on from the same ball |
-| No signal at the ground | Cannot save or sync | **Works with no internet while you score** |
+| You want to start scoring right now | Find it in the app store, download it, make an account, allow permissions | **Nothing to install.** Open one link in your browser and score the first ball in seconds |
+| No signal at the ground | Cannot save or sync | **Download the file once, then score anywhere**: the Amazon forest, the Sahara desert, even Mars. No internet needed while you score |
 | You got a name wrong, or learnt it later | Fix it ball by ball, or live with it | **Rename once, and it changes everywhere** |
 | You want to see where the runs came from | A scorecard of numbers | **A wagon wheel for each team and each top batter** |
 | You do not know the team list yet | Cannot start | **Start with just two team names**, add players as they arrive |
@@ -64,7 +66,7 @@ Tap the runs, then tap **the area of the field** where the ball went. That is al
 
 ## Quick start
 
-> **All you need is `cricket-scorer.html`.** The `docs` and `examples` folders only hold the screenshots used in this README and a demo match.
+> **All you need is `cricket-scorer.html`.**
 
 1. Open the [live app](https://abhishekvcp.github.io/cricket-scorer/cricket-scorer.html), or download `cricket-scorer.html` and open it (Chrome, Edge, Safari and Firefox all work).
 2. Type the two team names, choose the overs and tap **Start match**.
@@ -117,9 +119,73 @@ Type the **first batting team** and the **second batting team**, choose the **ov
 | Stop the innings now | **End innings** (or **End match** in the second innings) |
 | Change the planned overs | **✎ Overs** (first innings) |
 
-**A wicket.** Tap **Wicket**, then choose how the batter was out and the fielder. For a run out, choose which batter is out, **how many runs were completed first** and **where the ball went**, then who threw and who collected the ball. A run out on the third run after two completed runs is scored as 2 runs plus the wicket on the same ball, and the 2 runs show on the wagon wheel.
+#### How to add a dot ball
 
-<img src="docs/screenshots/04b-wicket.png" alt="Recording a wicket" width="720">
+Tap **0**. The ball is saved at once, the **0** button flashes green so you know it counted, and a **•** appears in the last 12 balls. No area is needed.
+
+| Tap **0** | The ball is added |
+| --- | --- |
+| <img src="docs/screenshots/howto-dot-1-tap.png" alt="Tap 0 for a dot ball" width="380"> | <img src="docs/screenshots/howto-dot-3-result.png" alt="A dot ball in the last 12 balls" width="380"> |
+
+#### How to add 1 to 6 runs
+
+1. Tap the runs: **1, 2, 3, 4, 5 or 6**.
+2. Tap **the area of the field** where the ball went. The ball is saved, the strike changes after odd runs, and the shot appears on the wagon wheel.
+
+You can also tap the area first and then the runs.
+
+| Tap **4**, then the area | The four is added |
+| --- | --- |
+| <img src="docs/screenshots/howto-runs-1-tap-runs.png" alt="Tap 4, then tap the area" width="380"> | <img src="docs/screenshots/howto-runs-2-four-result.png" alt="A four in the last 12 balls" width="380"> |
+
+The same two taps score a six (tap **6**, then the area). Boundaries show as green balls in the last 12.
+
+<img src="docs/screenshots/howto-runs-3-six-result.png" alt="A six, a four and other runs in the last 12 balls" width="380">
+
+#### How to add a wide
+
+1. Tap **Wide**.
+2. Tap **0** for a plain wide. The ball is saved, one run is added to the team and the over does not count the ball.
+3. If the batters also ran, tap the extra runs and then the area instead.
+
+| Tap **Wide**, then **0** | The wide is added |
+| --- | --- |
+| <img src="docs/screenshots/howto-wide-1-tap.png" alt="Tap Wide" width="380"> | <img src="docs/screenshots/howto-wide-2-result.png" alt="A wide in the last 12 balls" width="380"> |
+
+#### How to add a no ball
+
+1. Tap **No ball**.
+2. Tap the runs the batter scored off the ball (**0** if none). The no-ball run is added for you.
+3. Tap the area if the batter scored runs.
+
+| Tap **No ball**, the runs, then the area | The no ball is added |
+| --- | --- |
+| <img src="docs/screenshots/howto-noball-1-tap.png" alt="Tap No ball, then 2, then the area" width="380"> | <img src="docs/screenshots/howto-noball-2-result.png" alt="A no ball in the last 12 balls" width="380"> |
+
+#### How to add a wicket (including run outs)
+
+Tap **Wicket**, choose how the batter was out, and tap **Out**. The dialog asks only for what that kind of wicket needs.
+
+**Bowled, LBW, stumped, hit wicket:** choose it and tap **Out**.
+
+**Caught:** choose the catcher, and say whether the catcher was the wicket-keeper.
+
+| Bowled | Caught |
+| --- | --- |
+| <img src="docs/screenshots/howto-wicket-1-bowled.png" alt="Bowled" width="380"> | <img src="docs/screenshots/howto-wicket-2-caught.png" alt="Caught" width="380"> |
+
+**Run out:** this is the one with runs.
+
+1. Choose **Run out** and which batter is out.
+2. Choose **Runs completed before the run out** (0 to 4). If the batters ran 2 and were out going for the third, choose **2**.
+3. Choose **Where did the ball go?** so the 2 runs show on the wagon wheel. Choose "Don't know" if you are not sure.
+4. Choose the fielder who broke the wicket, and the thrower if it was not a direct hit, then tap **Out**.
+
+The runs are added to the batter and the team, the wicket is added to the same ball, and the scorecard reads "run out · 2 runs". You can also tap the runs first and then **Wicket**: the dialog opens with those runs already filled in.
+
+| Run out after 2 runs | The result |
+| --- | --- |
+| <img src="docs/screenshots/howto-wicket-3-runout.png" alt="Run out dialog with runs completed and area" width="380"> | <img src="docs/screenshots/howto-wicket-4-result.png" alt="Wickets and the 2W ball in the last 12" width="380"> |
 
 ### 4. The live score box and the last 12 balls
 
